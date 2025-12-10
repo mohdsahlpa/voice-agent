@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - STT_SERVICE_URL=http://stt_service:8001
+      - LLM_SERVICE_URL=http://llm_service:8002
+      - TTS_SERVICE_URL=http://tts_service:8003
+    depends_on:
+      - redis
+      - stt_service
+      - llm_service
+      - tts_service
+
+  stt_service:
+    build:
+      context: .
+      dockerfile: stt_service/Dockerfile
+    ports:
+      - "8001:8001"
+
+  llm_service:
+    build:
+      context: .
+      dockerfile: llm_service/Dockerfile
+    ports:
+      - "8002:8002"
+    environment:
+      - OLLAMA_URL=http://host.docker.internal:11434
+      - OLLAMA_MODEL=gemma2:9b
+
+  tts_service:
+    build:
+      context: .
+      dockerfile: tts_service/Dockerfile
+    ports:
+      - "8003:8003"
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    restart: always
